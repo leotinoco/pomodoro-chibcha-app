@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://pomodoro.chibcha.club/terms",
   },
-  // Página legal: visible para usuarios, fuera de los resultados de Google.
-  robots: { index: false, follow: true },
   openGraph: {
     title: "Términos de Servicio | Pomodoro Chibcha",
     description:
