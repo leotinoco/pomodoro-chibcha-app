@@ -35,7 +35,26 @@ function getClientIp(request: NextRequest): string {
   return forwarded?.split(",")[0]?.trim() || "127.0.0.1";
 }
 
+/**
+ * Las mutaciones sólo se aceptan desde la propia app. La cookie de sesión es
+ * SameSite=Lax, pero eso no cubre a otros subdominios de chibcha.club.
+ */
+function isCrossOriginMutation(request: NextRequest): boolean {
+  if (request.method === "GET" || request.method === "HEAD") return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== request.headers.get("host");
+  } catch {
+    return true; // "null" u otro valor inválido
+  }
+}
+
 export function proxy(request: NextRequest) {
+  if (isCrossOriginMutation(request)) {
+    return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
+  }
+
   const ip = getClientIp(request);
   // Separate buckets: NextAuth polls /api/auth/session on every tab focus and
   // must not use up the quota of the Google-backed endpoints.

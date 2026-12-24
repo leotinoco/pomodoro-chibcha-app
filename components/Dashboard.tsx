@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useState } from "react";
+import { Suspense, useCallback, useEffect, useReducer, useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
@@ -8,7 +8,7 @@ import TaskList from "./TaskList";
 import PomodoroTimer from "./PomodoroTimer";
 import AmbientPlayer from "./AmbientPlayer";
 import Mascot from "./Mascot";
-import axios from "axios";
+import { apiGet } from "@/lib/api";
 import { differenceInMinutes, parseISO } from "date-fns";
 import { AlertTriangle, LogOut } from "lucide-react";
 import { SfxType, useSfx } from "@/hooks/useSfx";
@@ -123,12 +123,13 @@ export default function Dashboard() {
     const checkCalendar = async () => {
       dispatch({ type: "FETCH_START" });
       try {
-        const res = await axios.get("/api/calendar");
-        const events = res.data.events || [];
+        const { events = [] } = await apiGet<{ events?: CalendarEvent[] }>(
+          "/api/calendar",
+        );
         const now = new Date();
 
         const bufferTime = 10; // minutes
-        const nextMeeting = events.find((event: CalendarEvent) => {
+        const nextMeeting = events.find((event) => {
           if (!event.start.dateTime) return false;
           const start = parseISO(event.start.dateTime);
           const diff = differenceInMinutes(start, now);
@@ -170,10 +171,12 @@ export default function Dashboard() {
           <div className="flex items-center gap-3">
             <div className="relative size-10 shrink-0">
               <Image
-                src="/logo-pomodoro.avif"
+                src="/logo-pomodoro-128.webp"
                 alt="Pomodoro Chibcha Logo"
                 fill
-                sizes="(max-width: 768px) 40px, 40px"
+                // Ya está al tamaño final: evita pasar por el optimizador.
+                unoptimized
+                loading="eager"
                 className="object-contain"
               />
             </div>
@@ -268,31 +271,40 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Main Grid. Cada Suspense se hidrata por separado, así la página
+            responde entre uno y otro en vez de bloquearse hasta el final. */}
+        <main className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: Timer & Ambient (4 columns) */}
           <div className="lg:col-span-4 space-y-8 order-2 lg:order-1">
-            <PomodoroTimer
-              onPlaySfx={handlePlaySfx}
-              sfxVolume={sfxVolume}
-              onSfxVolumeChange={handleSfxVolumeChange}
-            />
-            <AmbientPlayer
-              shouldPause={state.shouldPauseAudio}
-              isDucking={isDucking}
-            />
-            <Mascot />
+            <Suspense>
+              <PomodoroTimer
+                onPlaySfx={handlePlaySfx}
+                sfxVolume={sfxVolume}
+                onSfxVolumeChange={handleSfxVolumeChange}
+              />
+            </Suspense>
+            <Suspense>
+              <AmbientPlayer
+                shouldPause={state.shouldPauseAudio}
+                isDucking={isDucking}
+              />
+            </Suspense>
+            <Suspense>
+              <Mascot />
+            </Suspense>
           </div>
 
           {/* Right Column: Tasks (8 columns) */}
           <div className="lg:col-span-8 order-1 lg:order-2">
-            <TaskList />
+            <Suspense>
+              <TaskList />
+            </Suspense>
           </div>
-        </div>
+        </main>
       </div>
 
       {/* Footer */}
-      <footer className="text-center py-12 mt-20 text-zinc-500 text-sm">
+      <footer className="text-center py-12 mt-20 text-zinc-400 text-sm">
         {mounted && (
           <p>&copy; {new Date().getFullYear()} Pomodoro Chibcha.</p>
         )}
@@ -301,7 +313,7 @@ export default function Dashboard() {
             href="/changelog"
             className="hover:text-blue-400 transition-colors underline decoration-zinc-700 hover:decoration-blue-400"
           >
-            Ver Novedades (v0.14.0)
+            Ver Novedades (v0.15.0)
           </Link>
           <span className="text-zinc-700 hidden sm:inline">•</span>
           <Link

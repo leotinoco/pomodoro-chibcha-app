@@ -8,7 +8,6 @@ import {
   useCallback,
 } from "react";
 import { useSession } from "next-auth/react";
-import axios from "axios";
 import { format, isToday, isTomorrow, isPast, parseISO } from "date-fns";
 import {
   CheckCircle2,
@@ -46,7 +45,8 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import confetti from "canvas-confetti";
+import { ApiError, apiGet, apiSend } from "@/lib/api";
+import { confetti } from "@/lib/confetti";
 import EventDetails from "./EventDetails";
 import type { CalendarEvent } from "@/types/calendar";
 
@@ -64,6 +64,12 @@ interface Task {
   assignmentInfo?: unknown;
 }
 
+interface TasksResponse {
+  tasks?: Task[];
+  listId?: string;
+  lists?: { id: string; title?: string }[];
+}
+
 /** Resultado de soltar una tarea sobre otra: dónde quedaría anidada o por qué no. */
 type NestPlan =
   | { ok: true; targetId: string; parent: Task }
@@ -75,12 +81,7 @@ const keepInPlace: SortingStrategy = () => null;
 
 /** Mensaje de error de la API (ya apto para el usuario) o el texto por defecto. */
 function apiErrorMessage(error: unknown, fallback: string) {
-  if (axios.isAxiosError(error)) {
-    const message = (error.response?.data as { error?: unknown } | undefined)
-      ?.error;
-    if (typeof message === "string" && message) return message;
-  }
-  return fallback;
+  return (error instanceof ApiError && error.userMessage) || fallback;
 }
 
 /** Normaliza para buscar sin distinguir mayúsculas ni tildes ("practica" ≈ "práctica"). */
@@ -431,25 +432,25 @@ export default function TaskList() {
       // Google OAuth (p. ej. si el usuario concede acceso a Tasks pero no a
       // Calendar, o viceversa, la integración autorizada sigue funcionando).
       const [res, compRes, calendarRes] = await Promise.allSettled([
-        axios.get("/api/tasks"),
-        axios.get("/api/tasks?completed=true"),
-        axios.get("/api/calendar"),
+        apiGet<TasksResponse>("/api/tasks"),
+        apiGet<TasksResponse>("/api/tasks?completed=true"),
+        apiGet<{ events?: CalendarEvent[] }>("/api/calendar"),
       ]);
 
       if (res.status === "fulfilled") {
-        setTasks(res.value.data.tasks || []);
-        setListId(res.value.data.listId);
-        setTaskLists(res.value.data.lists || []);
+        setTasks(res.value.tasks || []);
+        setListId(res.value.listId ?? null);
+        setTaskLists(res.value.lists || []);
       } else {
         console.error("Failed to fetch tasks", res.reason);
       }
 
       if (compRes.status === "fulfilled") {
-        setCompletedTasks(compRes.value.data.tasks || []);
+        setCompletedTasks(compRes.value.tasks || []);
       }
 
       if (calendarRes.status === "fulfilled") {
-        setEvents(calendarRes.value.data.events || []);
+        setEvents(calendarRes.value.events || []);
       } else {
         console.error("Failed to fetch calendar events", calendarRes.reason);
       }
@@ -584,7 +585,7 @@ export default function TaskList() {
     const changesList = !!targetList && targetList !== sourceList;
 
     try {
-      await axios.patch("/api/tasks", {
+      await apiSend("PATCH", "/api/tasks", {
         tasklist: sourceList,
         task: taskId,
         parent: parent?.id ?? null,
@@ -674,7 +675,7 @@ export default function TaskList() {
     }
 
     try {
-      await axios.post("/api/tasks", {
+      await apiSend("POST", "/api/tasks", {
         tasklist: listId,
         title: newTask,
         status: "needsAction",
@@ -706,7 +707,7 @@ export default function TaskList() {
       const startDateTime = new Date(`${newEventDate}T${newEventTime}`);
       const endDateTime = new Date(startDateTime.getTime() + 60 * 60 * 1000);
 
-      await axios.post("/api/calendar", {
+      await apiSend("POST", "/api/calendar", {
         summary: newEventSummary,
         start: startDateTime.toISOString(),
         end: endDateTime.toISOString(),
@@ -750,7 +751,7 @@ export default function TaskList() {
     }
 
     try {
-      await axios.patch("/api/tasks", {
+      await apiSend("PATCH", "/api/tasks", {
         tasklist: listIdForTask(taskId),
         task: taskId,
         status: "completed",
@@ -781,7 +782,7 @@ export default function TaskList() {
     });
 
     try {
-      await axios.patch("/api/tasks", {
+      await apiSend("PATCH", "/api/tasks", {
         tasklist: listIdForTask(taskId),
         task: taskId,
         status: "needsAction",
@@ -831,7 +832,7 @@ export default function TaskList() {
     }
 
     try {
-      await axios.patch("/api/tasks", {
+      await apiSend("PATCH", "/api/tasks", {
         tasklist: listIdForTask(editingTaskId),
         task: editingTaskId,
         title: editTitle.trim(),
@@ -870,7 +871,7 @@ export default function TaskList() {
     setIsSavingEvent(true);
 
     try {
-      await axios.patch("/api/calendar", {
+      await apiSend("PATCH", "/api/calendar", {
         eventId: editingEventId,
         summary: editEventSummary.trim(),
       });
@@ -905,7 +906,7 @@ export default function TaskList() {
     });
 
     try {
-      await axios.post("/api/tasks", {
+      await apiSend("POST", "/api/tasks", {
         tasklist: listId,
         title: `[Calendar] ${event.summary}`,
         status: "completed",
@@ -1141,6 +1142,7 @@ export default function TaskList() {
               value={newTask}
               onChange={(e) => setNewTask(e.target.value)}
               placeholder="Add a new task..."
+              aria-label="Nueva tarea"
               className="w-full bg-neutral-800/60 text-white placeholder-gray-500 rounded-xl py-3 pl-4 pr-20 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
               disabled={isAdding}
             />
@@ -1148,6 +1150,7 @@ export default function TaskList() {
               <button
                 type="button"
                 onClick={() => startVoiceTyping(setNewTask)}
+                aria-label="Dictar tarea por voz"
                 className="p-1.5 text-gray-400 hover:text-blue-400 transition-colors"
                 title="Dictar por voz"
               >
@@ -1156,6 +1159,7 @@ export default function TaskList() {
               <button
                 type="submit"
                 disabled={!newTask.trim() || isAdding}
+                aria-label="Agregar tarea"
                 className="p-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-500 disabled:opacity-50 disabled:hover:bg-blue-600 transition-colors"
               >
                 {isAdding ? (
@@ -1231,7 +1235,7 @@ export default function TaskList() {
         {/* Tasks Section */}
         <div className="space-y-3">
           {tasks.length === 0 && !loading && sessionStatus !== "loading" && (
-            <p className="text-gray-500 text-center py-4">
+            <p className="text-gray-400 text-center py-4">
               {session
                 ? "No tasks pending. Chill!"
                 : "No local tasks. Add one to get started!"}
@@ -1239,7 +1243,7 @@ export default function TaskList() {
           )}
 
           {tasks.length > 0 && isSearching && visibleTasks.length === 0 && (
-            <p className="text-gray-500 text-center py-4">
+            <p className="text-gray-400 text-center py-4">
               Ninguna tarea pendiente coincide con «{search.trim()}».
             </p>
           )}
@@ -1413,6 +1417,7 @@ export default function TaskList() {
                 <button
                   type="button"
                   onClick={() => startVoiceTyping(setNewEventSummary)}
+                  aria-label="Dictar evento por voz"
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-purple-400 transition-colors"
                   title="Dictar por voz"
                 >

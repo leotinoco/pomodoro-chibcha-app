@@ -4,7 +4,9 @@ import React from "react";
 
 export default function Mascot() {
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-center p-4 lg:p-6 bg-neutral-900/50 backdrop-blur-md rounded-3xl border border-neutral-800 shadow-xl overflow-hidden relative">
+    // content-visibility: las animaciones SVG corren en el hilo principal; fuera
+    // de pantalla el navegador deja de calcularlas.
+    <div className="[content-visibility:auto] [contain-intrinsic-size:auto_210px] flex flex-col lg:flex-row items-center justify-center p-4 lg:p-6 bg-neutral-900/50 backdrop-blur-md rounded-3xl border border-neutral-800 shadow-xl overflow-hidden relative">
       {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-purple-500/20 blur-2xl rounded-full" />
       

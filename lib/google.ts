@@ -1,4 +1,6 @@
-import { google } from "googleapis";
+// Sólo los clientes que usa la app: el paquete "googleapis" carga cientos de
+// APIs y añadía unos 2 s a cada arranque en frío.
+import { auth as googleAuth } from "@googleapis/calendar";
 
 export interface GoogleTokenCredentials {
   accessToken: string;
@@ -9,7 +11,7 @@ export interface GoogleTokenCredentials {
 export const getGoogleClient = (
   tokenOrAccessToken: string | GoogleTokenCredentials,
 ) => {
-  const auth = new google.auth.OAuth2(
+  const auth = new googleAuth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
   );

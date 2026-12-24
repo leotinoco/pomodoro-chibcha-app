@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef } from "react";
 export type SfxType = "start" | "break" | "longBreak";
 
 const SFX_FILES: Record<SfxType, string> = {
-  start: "/audio/star.wav",
-  break: "/audio/break.wav",
-  longBreak: "/audio/large-break.wav",
+  start: "/audio/start.mp3",
+  break: "/audio/break.mp3",
+  longBreak: "/audio/long-break.mp3",
 };
 
 type PlayOptions = {
@@ -75,12 +75,13 @@ export function useSfx() {
     break: true,
     longBreak: true,
   });
-  const unlockedRef = useRef(false);
+  const unlockRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     for (const type of Object.keys(SFX_FILES) as SfxType[]) {
-      const audio = new Audio(SFX_FILES[type]);
-      audio.preload = "auto";
+      const audio = new Audio();
+      audio.preload = "none";
+      audio.src = SFX_FILES[type];
       audio.addEventListener(
         "error",
         () => {
@@ -88,15 +89,32 @@ export function useSfx() {
         },
         { once: true },
       );
-      audio.load();
       audioByTypeRef.current.set(type, audio);
     }
+
+    // Las alarmas se descargan cuando la página ya cargó, para no competir
+    // con ella. Si hacen falta antes, waitForCanPlay las pide al momento.
+    const preload = () => {
+      for (const audio of audioByTypeRef.current.values()) {
+        if (audio.readyState > 0) continue;
+        audio.preload = "auto";
+        audio.load();
+      }
+    };
+    let timer: number | undefined;
+    const schedule = () => {
+      timer = window.setTimeout(preload, 2000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", schedule);
+    };
   }, []);
 
-  const unlock = useCallback(async () => {
-    if (unlockedRef.current) return;
-    unlockedRef.current = true;
-
+  const runUnlock = useCallback(async () => {
     const audio = audioByTypeRef.current.get("start");
     if (!audio) return;
 
@@ -113,6 +131,11 @@ export function useSfx() {
     }
   }, []);
 
+  const unlock = useCallback(() => {
+    unlockRef.current ??= runUnlock();
+    return unlockRef.current;
+  }, [runUnlock]);
+
   useEffect(() => {
     const handler = () => {
       void unlock();
@@ -127,6 +150,10 @@ export function useSfx() {
       const audio = audioByTypeRef.current.get(type);
       if (!audio) return false;
       if (!availabilityRef.current[type]) return false;
+
+      // El desbloqueo reproduce y pausa "start" en silencio: si aún está en
+      // curso, pausaría también el sonido real.
+      await unlockRef.current;
 
       const volume = options?.volume ?? 1;
       const retries = options?.retries ?? 2;

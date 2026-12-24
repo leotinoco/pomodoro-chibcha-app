@@ -149,7 +149,7 @@ export default function AmbientPlayer({
           <span className="w-2 h-8 bg-purple-500 rounded-full"></span>
           Ambient Sound
         </h2>
-        <div className="text-xs text-gray-500 font-mono">
+        <div className="text-xs text-gray-400 font-mono">
           {currentGenre} • Track {currentTrackIndex + 1}/
           {PLAYLISTS[currentGenre].length}
         </div>
@@ -158,6 +158,7 @@ export default function AmbientPlayer({
       <audio
         ref={audioRef}
         src={PLAYLISTS[currentGenre][currentTrackIndex]}
+        preload="none"
         onEnded={nextTrack}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}

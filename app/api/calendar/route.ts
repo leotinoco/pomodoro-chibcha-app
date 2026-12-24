@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { getGoogleClient } from "@/lib/google";
 import { googleErrorResponse } from "@/lib/googleErrors";
-import { calendar_v3, google } from "googleapis";
+import { calendar as calendarApi, calendar_v3 } from "@googleapis/calendar";
 import { z } from "zod";
 import type { CalendarEvent } from "@/types/calendar";
 
@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
     refreshToken: token.refreshToken as string | undefined,
     accessTokenExpires: token.accessTokenExpires as number | undefined,
   });
-  const calendar = google.calendar({ version: "v3", auth });
+  const calendar = calendarApi({ version: "v3", auth });
 
   try {
     const now = new Date();
@@ -146,7 +146,7 @@ export async function POST(req: NextRequest) {
     refreshToken: token.refreshToken as string | undefined,
     accessTokenExpires: token.accessTokenExpires as number | undefined,
   });
-  const calendar = google.calendar({ version: "v3", auth });
+  const calendar = calendarApi({ version: "v3", auth });
 
   try {
     const response = await calendar.events.insert({
@@ -193,7 +193,7 @@ export async function PATCH(req: NextRequest) {
     refreshToken: token.refreshToken as string | undefined,
     accessTokenExpires: token.accessTokenExpires as number | undefined,
   });
-  const calendar = google.calendar({ version: "v3", auth });
+  const calendar = calendarApi({ version: "v3", auth });
 
   try {
     const response = await calendar.events.patch({

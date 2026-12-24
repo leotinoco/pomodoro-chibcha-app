@@ -2,6 +2,7 @@ import { Shield, Lock, Eye, Database } from "lucide-react";
 import Link from "next/link";
 
 import { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Política de Privacidad | Pomodoro Chibcha",
@@ -13,13 +14,17 @@ export const metadata: Metadata = {
     title: "Política de Privacidad | Pomodoro Chibcha",
     description: "Política de Privacidad para el uso de Pomodoro Chibcha y sus integraciones con Google.",
     url: "https://pomodoro.chibcha.club/privacy",
+    siteName: "Pomodoro Chibcha",
+    locale: "es_CO",
+    type: "website",
+    images: [OG_IMAGE],
   },
 };
 
 export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-300 py-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
+      <main className="max-w-4xl mx-auto">
         <div className="text-center mb-16">
           <Shield className="w-16 h-16 text-emerald-500 mx-auto mb-6" />
           <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
@@ -174,13 +179,21 @@ export default function PrivacyPolicy() {
           <div className="pt-8 border-t border-slate-800 text-center">
             <Link 
               href="/" 
-              className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
+              className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full text-white bg-emerald-700 hover:bg-emerald-800 transition-colors"
             >
               Volver al Tablero
             </Link>
+            <nav aria-label="Enlaces legales" className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+              <Link href="/terms" className="text-slate-400 underline hover:text-white transition-colors">
+                Términos de Servicio
+              </Link>
+              <Link href="/changelog" className="text-slate-400 underline hover:text-white transition-colors">
+                Novedades
+              </Link>
+            </nav>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

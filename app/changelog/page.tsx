@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/seo";
 import type { ReactNode } from "react";
 
 /** Texto plano de los hijos de un nodo (String(array) los unía con comas). */
@@ -24,6 +25,10 @@ export const metadata: Metadata = {
     title: "Changelog | Pomodoro Chibcha",
     description: "Registro de cambios, actualizaciones y nuevas características de Pomodoro Chibcha.",
     url: "https://pomodoro.chibcha.club/changelog",
+    siteName: "Pomodoro Chibcha",
+    locale: "es_CO",
+    type: "website",
+    images: [OG_IMAGE],
   },
 };
 
@@ -81,7 +86,7 @@ export default async function ChangelogPage() {
             <ArrowLeft className="size-5" />
             <span>Back to App</span>
           </Link>
-          <span className="text-sm font-medium text-zinc-500">v0.14.0</span>
+          <span className="text-sm font-medium text-zinc-400">v0.15.0</span>
         </div>
       </header>
 
@@ -143,9 +148,17 @@ export default async function ChangelogPage() {
         </article>
 
         <section className="mt-16 pt-8 border-t border-neutral-800 text-center">
-          <p className="text-zinc-500 mb-4">
+          <p className="text-zinc-400 mb-4">
             Thank you for using Pomodoro Chibcha.
           </p>
+          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-zinc-400">
+            <Link href="/privacy" className="underline hover:text-white transition-colors">
+              Política de Privacidad
+            </Link>
+            <Link href="/terms" className="underline hover:text-white transition-colors">
+              Términos de Servicio
+            </Link>
+          </nav>
         </section>
       </main>
     </div>

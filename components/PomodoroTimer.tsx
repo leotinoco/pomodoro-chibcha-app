@@ -13,7 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import confetti from "canvas-confetti";
+import { confetti } from "@/lib/confetti";
 
 export default function PomodoroTimer({
   onPlaySfx,
@@ -145,7 +145,7 @@ export default function PomodoroTimer({
             aria-label="Notification volume"
           />
         </div>
-        <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Vol. Alarma</span>
+        <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Vol. Alarma</span>
       </div>
 
       {/* Quick Duration Toggles for Focus */}
@@ -155,7 +155,7 @@ export default function PomodoroTimer({
             <button
               key={mins}
               onClick={() => switchMode("focus", mins * 60)}
-              className="text-xs px-3 py-1 rounded-md bg-neutral-800 text-gray-500 hover:bg-neutral-700 hover:text-white transition-colors"
+              className="text-xs px-3 py-1 rounded-md bg-neutral-800 text-gray-400 hover:bg-neutral-700 hover:text-white transition-colors"
             >
               {mins}m
             </button>
@@ -164,7 +164,7 @@ export default function PomodoroTimer({
       )}
 
       {/* Session Counter (Optional debug/visual) */}
-      <div className="absolute bottom-4 right-4 text-xs text-neutral-600 font-mono">
+      <div className="absolute bottom-4 right-4 text-xs text-neutral-400 font-mono">
         Sessions: {sessionsCompleted}
       </div>
     </div>

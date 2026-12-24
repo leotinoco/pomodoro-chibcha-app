@@ -1,32 +1,29 @@
+import fs from "node:fs";
+import path from "node:path";
 import { MetadataRoute } from "next";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://pomodoro.chibcha.club";
+const BASE_URL = "https://pomodoro.chibcha.club";
 
+// Fecha del último cambio de contenido. Con `new Date()` cada despliegue decía
+// que todo había cambiado, y Google ignora `lastmod` cuando no es fiable.
+const PRIVACY_UPDATED = "2026-11-24";
+
+/** Fecha de la versión más reciente del changelog ("## [x.y.z] - AAAA-MM-DD"). */
+function latestRelease(): string | undefined {
+  const changelog = fs.readFileSync(
+    path.join(process.cwd(), "CHANGELOG.md"),
+    "utf8",
+  );
+  return changelog.match(/^## \[[^\]]+\] - (\d{4}-\d{2}-\d{2})/m)?.[1];
+}
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const release = latestRelease();
+
+  // `/terms` no va aquí: lleva `noindex`.
   return [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/changelog`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
+    { url: `${BASE_URL}/`, lastModified: release },
+    { url: `${BASE_URL}/changelog`, lastModified: release },
+    { url: `${BASE_URL}/privacy`, lastModified: PRIVACY_UPDATED },
   ];
 }

@@ -30,6 +30,21 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Audio e imágenes de /public: sin esto se revalidaban en cada visita.
+        source: "/:path*.(mp3|avif|webp|png|jpg)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+      {
+        // Datos personales del usuario: nunca en cachés compartidas ni en disco.
+        source: "/api/:path(tasks|calendar)",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
         source: "/(.*)",
         headers: [
           {

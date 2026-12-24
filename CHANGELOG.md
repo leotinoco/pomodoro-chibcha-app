@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.15.0] - 2026-12-23
+
+### <!--icon:lightning--> Rendimiento
+
+- **La página pesa un 43 % menos al abrirse**: Las alarmas pasan de WAV a MP3 y se descargan cuando la página ya cargó. El logo, el ícono y la música ambiental tampoco descargan más de lo necesario.
+
+- **Tareas y calendario responden antes**: El servidor carga solo los clientes de Google Tasks y Calendar en lugar del paquete completo con cientos de APIs, lo que ahorra cerca de 2 segundos cuando arranca en frío. Además, el calendario se consulta una sola vez al abrir la app en vez de dos.
+
+- **Menos trabajo para el navegador**: Google Analytics se carga cuando la página ya está lista, el confeti se descarga solo cuando se usa y la mascota deja de animarse cuando no está a la vista.
+
+### <!--icon:shield--> Seguridad
+
+- **Dependencias sin vulnerabilidades conocidas**: Next.js 16.5.3 y el resto de paquetes corrigen 4 dependencias con fallos publicados (1 crítica, 1 alta y 2 moderadas). `npm audit` queda en 0.
+
+- **Peticiones solo desde la propia app**: Las acciones que modifican datos se rechazan si vienen de otro sitio, incluidos otros subdominios.
+
+- **Datos personales fuera de la caché**: Las respuestas con tareas y eventos indican que no se deben guardar en ninguna caché.
+
+### <!--icon:bug--> Correcciones
+
+- **Permiso de notificaciones en su momento**: Se solicita al iniciar el temporizador y no al abrir la página.
+
+- **El confeti vuelve a aparecer**: Una regla de seguridad del sitio bloqueaba su animación al completar tareas y sesiones.
+
+- **Imagen al compartir**: Novedades, Privacidad y Términos ahora muestran imagen al compartir su enlace, y la de la página principal tiene las proporciones correctas.
+
+- **Mejor lectura para buscadores y lectores de pantalla**: El sitemap indica la fecha real de cada cambio, las páginas legales se enlazan entre sí, los botones sin texto tienen nombre y varios textos ganan contraste.
+
+### <!--icon:wrench--> Mantenimiento
+
+- Dependencias actualizadas: `next` y `eslint-config-next` 16.5.3, `lucide-react` 1.96.0, `tailwindcss` 4.3.5, `@types/node` 24.19.5 y `@types/react` 19.3.4. `googleapis` se reemplaza por `@googleapis/calendar` y `@googleapis/tasks`; se retiran `axios` y `@next/third-parties`.
+
+---
+
 ## [0.14.0] - 2026-11-03
 
 ### <!--icon:shield--> Seguridad

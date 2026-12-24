@@ -14,6 +14,14 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "pt", label: "Português" },
 ];
 
+const PRIVACY_LABEL: Record<Lang, string> = {
+  es: "Política de Privacidad",
+  en: "Privacy Policy",
+  fr: "Politique de confidentialité",
+  ja: "プライバシーポリシー",
+  pt: "Política de Privacidade",
+};
+
 type TermsCopy = {
   title: string;
   lastUpdated: string;
@@ -197,7 +205,7 @@ export default function TermsContent() {
       lang={lang}
       className="min-h-screen bg-slate-950 text-slate-300 py-16 px-4 sm:px-6 lg:px-8"
     >
-      <div className="max-w-4xl mx-auto">
+      <main className="max-w-4xl mx-auto">
         <div className="text-center mb-10">
           <FileText className="w-16 h-16 text-blue-500 mx-auto mb-6" />
           <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
@@ -266,7 +274,7 @@ export default function TermsContent() {
             <p className="leading-relaxed text-slate-300">{t.disclaimer.body}</p>
           </section>
 
-          <p className="text-sm text-slate-500 italic border-t border-slate-800 pt-6">
+          <p className="text-sm text-slate-400 italic border-t border-slate-800 pt-6">
             {t.discrepancyNote}
           </p>
 
@@ -277,9 +285,17 @@ export default function TermsContent() {
             >
               {t.backToDashboard}
             </Link>
+            <nav className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+              <Link href="/privacy" className="text-slate-400 underline hover:text-white transition-colors">
+                {PRIVACY_LABEL[lang]}
+              </Link>
+              <Link href="/changelog" className="text-slate-400 underline hover:text-white transition-colors">
+                Changelog
+              </Link>
+            </nav>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

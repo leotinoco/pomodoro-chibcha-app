@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
-import { GoogleAnalytics } from '@next/third-parties/google';
+import { Analytics } from "@/components/Analytics";
+import { OG_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
   keywords: ["pomodoro", "productivity", "google tasks", "google calendar", "focus", "study timer", "lofi"],
   authors: [{ name: "Chibcha Club", url: "https://chibcha.club" }],
   icons: {
-    icon: "/favicon.avif",
+    icon: { url: "/icon-96.png", type: "image/png", sizes: "96x96" },
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: "Pomodoro Chibcha - Focus & Productivity",
@@ -30,14 +32,7 @@ export const metadata: Metadata = {
       "Boost your productivity with Pomodoro Chibcha. Features include a customizable Pomodoro timer, Google Tasks & Calendar integration, and ambient sounds for deep focus.",
     url: "https://pomodoro.chibcha.club",
     siteName: "Pomodoro Chibcha",
-    images: [
-      {
-        url: "/online-pomodoro-google-integration.png",
-        width: 1200,
-        height: 630,
-        alt: "Pomodoro Chibcha Dashboard",
-      },
-    ],
+    images: [OG_IMAGE],
     locale: "es_CO",
     type: "website",
   },
@@ -46,7 +41,7 @@ export const metadata: Metadata = {
     title: "Pomodoro Chibcha - Focus & Productivity",
     description:
       "Boost your productivity with Pomodoro Chibcha. Features include a customizable Pomodoro timer, Google Tasks & Calendar integration, and ambient sounds for deep focus.",
-    images: ["/online-pomodoro-google-integration.png"],
+    images: [OG_IMAGE],
   },
   alternates: {
     canonical: "https://pomodoro.chibcha.club",
@@ -89,7 +84,7 @@ export default function RootLayout({
           }}
         />
         <Providers>{children}</Providers>
-        {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
+        {process.env.NEXT_PUBLIC_GA_ID && <Analytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
       </body>
     </html>
   );

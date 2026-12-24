@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { getGoogleClient } from "@/lib/google";
 import { googleErrorResponse } from "@/lib/googleErrors";
-import { google, tasks_v1 } from "googleapis";
+import { tasks as tasksApi, tasks_v1 } from "@googleapis/tasks";
 import { z } from "zod";
 
 // Google Tasks devuelve 20 elementos por página por defecto (máx. 100).
@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
     refreshToken: token.refreshToken as string | undefined,
     accessTokenExpires: token.accessTokenExpires as number | undefined,
   });
-  const service = google.tasks({ version: "v1", auth });
+  const service = tasksApi({ version: "v1", auth });
 
   try {
     const taskLists = (await listAllTaskLists(service)).filter(
@@ -223,7 +223,7 @@ export async function PATCH(req: NextRequest) {
     refreshToken: token.refreshToken as string | undefined,
     accessTokenExpires: token.accessTokenExpires as number | undefined,
   });
-  const service = google.tasks({ version: "v1", auth });
+  const service = tasksApi({ version: "v1", auth });
 
   try {
     if (
@@ -297,7 +297,7 @@ export async function POST(req: NextRequest) {
     refreshToken: token.refreshToken as string | undefined,
     accessTokenExpires: token.accessTokenExpires as number | undefined,
   });
-  const service = google.tasks({ version: "v1", auth });
+  const service = tasksApi({ version: "v1", auth });
 
   try {
     let targetTaskListId = tasklist ?? undefined;

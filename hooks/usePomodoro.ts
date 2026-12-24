@@ -27,7 +27,7 @@ export const usePomodoro = (options: UsePomodoroOptions = {}) => {
   const timeLeftRef = useRef(timeLeft);
 
   const requestNotificationPermission = useCallback(() => {
-    if ("Notification" in window && Notification.permission !== "granted") {
+    if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission();
     }
   }, []);
@@ -57,9 +57,12 @@ export const usePomodoro = (options: UsePomodoroOptions = {}) => {
     [focusDuration, startPhase],
   );
 
+  // El permiso se pide al usar el temporizador y no al abrir la página: los
+  // navegadores penalizan o bloquean la petición sin un gesto del usuario.
   const toggleTimer = useCallback(() => {
+    requestNotificationPermission();
     setIsActive((prev) => !prev);
-  }, []);
+  }, [requestNotificationPermission]);
 
   const resetTimer = useCallback(() => {
     setIsActive(false);
@@ -132,10 +135,6 @@ export const usePomodoro = (options: UsePomodoroOptions = {}) => {
     notifiedPhaseRef.current = phaseId;
     onPhaseStart(mode);
   }, [isActive, mode, onPhaseStart, phaseId]);
-
-  useEffect(() => {
-    requestNotificationPermission();
-  }, [requestNotificationPermission]);
 
   return {
     mode,

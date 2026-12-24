@@ -139,9 +139,9 @@ function renderChildren(parent: Node, key: string): ReactNode[] {
   );
 }
 
-function renderList(el: Element, key: string, ordered: boolean) {
+function renderList(el: Element, key: string, ordered: boolean): ReactNode {
   // Sólo <li> dentro de listas; el resto de nodos con texto se envuelve.
-  const items = Array.from(el.childNodes).flatMap((child, i) => {
+  const items = Array.from(el.childNodes).flatMap((child, i): ReactNode[] => {
     const childKey = `${key}.${i}`;
     if (child.nodeType === ELEMENT_NODE && (child as Element).tagName === "LI") {
       return [renderNode(child, childKey)];
