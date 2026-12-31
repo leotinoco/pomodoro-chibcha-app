@@ -141,9 +141,12 @@ export default function PrivacyPolicy() {
               Cerrar sesión en la aplicación también elimina la cookie de sesión de su navegador.
             </p>
             <p className="leading-relaxed text-slate-300 mt-4">
-              La aplicación para Android guarda en su teléfono, y solo allí, el título y la hora de sus próximas
-              reuniones y tareas para que las alarmas suenen sin conexión. Esa copia no se incluye en las copias de
-              seguridad del teléfono y se borra al cerrar sesión o desinstalar la aplicación.
+              La aplicación para Android consulta periódicamente sus reuniones y tareas, incluso cuando está cerrada,
+              y guarda en su teléfono el título y la hora de las próximas para que las alarmas suenen sin conexión.
+              Esa copia no se incluye en las copias de seguridad del teléfono. Los datos de Google se borran del
+              teléfono al cerrar sesión en la aplicación o desinstalarla; si solo revoca el acceso desde su cuenta de
+              Google, la copia permanece hasta que haga una de esas dos cosas. Las tareas locales, creadas sin iniciar
+              sesión, permanecen hasta que las elimine o desinstale la aplicación.
             </p>
           </section>
 
