@@ -6,9 +6,9 @@ la app cerrada, la pantalla bloqueada y sin internet.
 
 ## Instalar en el celular
 
-1. Publica primero la web: la app carga `https://pomodoro.chibcha.club`, y ahí
-   viven el inicio de sesión y las opciones de alarma.
-2. Compila el APK (abajo) y pásalo al celular por USB, Drive o correo.
+1. La app carga `https://pomodoro.chibcha.club`: publica primero los cambios de
+   la web que necesite.
+2. Descárgala en el celular desde `https://pomodoro.chibcha.club/android`.
 3. Ábrelo en el celular y acepta «instalar apps desconocidas» para la app desde
    la que lo abriste.
 4. Abre Pomodoro Chibcha, permite las notificaciones e inicia sesión con Google.
@@ -33,8 +33,9 @@ El APK queda en `app/build/outputs/apk/release/app-release.apk`.
 - **Firma**: usa la clave de este PC, `~/.android/debug.keystore`. Guarda una
   copia: un APK firmado con otra clave no se instala como actualización, hay que
   desinstalar antes. No sirve para Play Store.
-- **Actualizar**: sube `versionCode` en `app/build.gradle.kts`. Los cambios de la
-  web no necesitan un APK nuevo.
+- **Actualizar**: sube `versionCode` en `app/build.gradle.kts`. Copia el
+  APK nuevo a `public/pomodoro-chibcha.apk` y cambia la versión y el tamaño en
+  `app/android/page.tsx`. Los cambios de la web no necesitan un APK nuevo.
 - **Probar con un servidor local**: `:app:assembleDebug -PbaseUrl=http://localhost:3000`
   y `adb reverse tcp:3000 tcp:3000`.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0] - 2026-12-31
+
+### <!--icon:rocket--> Nuevas funciones
+
+- **Descarga de la app para Android**: El botón «App para Android» lleva a una página para descargarla e instalarla desde el celular, con los ajustes que necesitan los Xiaomi, Redmi y POCO para que la alarma suene.
+
+---
+
 ## [0.16.0] - 2026-12-31
 
 ### <!--icon:rocket--> Nuevas funciones

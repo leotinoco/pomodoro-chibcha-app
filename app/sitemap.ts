@@ -6,6 +6,7 @@ const BASE_URL = "https://pomodoro.chibcha.club";
 
 // Fecha del último cambio de contenido. Con `new Date()` cada despliegue decía
 // que todo había cambiado, y Google ignora `lastmod` cuando no es fiable.
+const ANDROID_UPDATED = "2026-12-31";
 const PRIVACY_UPDATED = "2026-12-31";
 const TERMS_UPDATED = "2026-11-04";
 
@@ -23,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: `${BASE_URL}/`, lastModified: release },
+    { url: `${BASE_URL}/android`, lastModified: ANDROID_UPDATED },
     { url: `${BASE_URL}/changelog`, lastModified: release },
     { url: `${BASE_URL}/privacy`, lastModified: PRIVACY_UPDATED },
     { url: `${BASE_URL}/terms`, lastModified: TERMS_UPDATED },

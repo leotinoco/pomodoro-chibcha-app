@@ -40,6 +40,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Siempre se descarga y con la versión vigente, no una de la caché.
+        source: "/pomodoro-chibcha.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="pomodoro-chibcha.apk"' },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
         // Datos personales del usuario: nunca en cachés compartidas ni en disco.
         source: "/api/:path(tasks|calendar)",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
