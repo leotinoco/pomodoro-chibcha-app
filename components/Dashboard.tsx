@@ -1,24 +1,20 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useReducer, useState } from "react";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
+import AlarmSettings from "./AlarmSettings";
 import TaskList from "./TaskList";
 import PomodoroTimer from "./PomodoroTimer";
 import AmbientPlayer from "./AmbientPlayer";
 import Mascot from "./Mascot";
+import { clearAccountAlarms, startSignIn, syncAlarms } from "@/lib/androidApp";
 import { apiGet } from "@/lib/api";
 import { differenceInMinutes, parseISO } from "date-fns";
 import { AlertTriangle, LogOut } from "lucide-react";
 import { SfxType, useSfx } from "@/hooks/useSfx";
-
-interface CalendarEvent {
-  summary: string;
-  start: {
-    dateTime: string;
-  };
-}
+import type { CalendarEvent } from "@/types/calendar";
 
 interface CalendarState {
   upcomingMeeting: CalendarEvent | null;
@@ -126,6 +122,7 @@ export default function Dashboard() {
         const { events = [] } = await apiGet<{ events?: CalendarEvent[] }>(
           "/api/calendar",
         );
+        syncAlarms({ events });
         const now = new Date();
 
         const bufferTime = 10; // minutes
@@ -164,7 +161,7 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-200 p-8 font-sans selection:bg-purple-500/30">
+    <div className="min-h-screen bg-zinc-950 text-zinc-200 p-4 sm:p-8 font-sans selection:bg-purple-500/30">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
         <header className="flex flex-wrap justify-between items-center gap-4">
@@ -216,7 +213,10 @@ export default function Dashboard() {
                 </div>
               </div>
               <button
-                onClick={() => signOut()}
+                onClick={() => {
+                  clearAccountAlarms();
+                  void signOut();
+                }}
                 className="p-2 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-lg transition-colors"
                 aria-label="Sign out"
                 title="Sign out"
@@ -226,7 +226,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <button
-              onClick={() => signIn("google")}
+              onClick={startSignIn}
               className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-white text-zinc-900 rounded-full font-semibold text-sm shadow-sm hover:bg-zinc-100 hover:scale-105 transition-all"
             >
               <GoogleMark />
@@ -247,7 +247,7 @@ export default function Dashboard() {
               tus tareas y eventos.
             </p>
             <button
-              onClick={() => signIn("google")}
+              onClick={startSignIn}
               className="inline-flex items-center gap-2 px-4 py-2 bg-white text-zinc-900 rounded-full font-semibold text-sm hover:bg-zinc-100 hover:scale-105 transition-all"
             >
               <GoogleMark />
@@ -270,6 +270,8 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+
+        <AlarmSettings />
 
         {/* Main Grid. Cada Suspense se hidrata por separado, así la página
             responde entre uno y otro en vez de bloquearse hasta el final. */}
@@ -313,7 +315,7 @@ export default function Dashboard() {
             href="/changelog"
             className="hover:text-blue-400 transition-colors underline decoration-zinc-700 hover:decoration-blue-400"
           >
-            Ver Novedades (v0.15.0)
+            Ver Novedades (v0.16.0)
           </Link>
           <span className="text-zinc-700 hidden sm:inline">•</span>
           <Link

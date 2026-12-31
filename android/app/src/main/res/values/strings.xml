@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pomodoro Chibcha</string>
+    <string name="channel_alarm">Alarmas de reuniones y tareas</string>
+    <string name="channel_missed">Alarmas perdidas</string>
+    <string name="missed_title">Alarma perdida: %1$s</string>
+    <string name="dismiss">Apagar</string>
+    <string name="snooze">Posponer %1$d min</string>
+    <string name="test_title">Alarma de prueba</string>
+    <string name="test_detail">Así sonarán tus reuniones y tareas</string>
+    <string name="meeting_detail">Reunión a las %1$s</string>
+    <string name="task_detail">Tarea programada</string>
+    <string name="offline_title">No se pudo abrir Pomodoro Chibcha</string>
+    <string name="offline_detail">Revisa tu conexión a internet. Las alarmas ya programadas sonarán de todos modos.</string>
+    <string name="retry">Reintentar</string>
+    <string name="login_failed">No se pudo iniciar sesión. Intenta de nuevo.</string>
+    <string name="no_browser">Instala un navegador para iniciar sesión con Google.</string>
+    <string name="webview_outdated">Actualiza «Android System WebView» desde Play Store para usar las alarmas.</string>
+</resources>

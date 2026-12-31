@@ -24,6 +24,7 @@
   - **Meeting Alerts**: Visual warnings when a meeting is about to start.
   - **Auto-Pause**: Ambient audio pauses automatically when a meeting approaches.
 - **🎧 Ambient Soundscapes**: Built-in Lofi, Classical, and Electronic radio for deep focus.
+- **📱 Android App**: Installable APK that rings like an alarm clock before meetings and tasks, even when closed, locked or offline. See [android/README.md](./android/README.md).
 - **🎨 Premium UX**: Glassmorphism, smooth animations (Framer Motion), and confetti celebrations.
 
 ## 🛠️ Tech Stack
