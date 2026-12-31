@@ -91,6 +91,17 @@ export function useAndroidAlarms(): AlarmState | null {
   );
 }
 
+const noSubscription = () => () => {};
+
+/** Si la web se está viendo dentro de la app Android. */
+export function useInAndroidApp(): boolean {
+  return useSyncExternalStore(
+    noSubscription,
+    () => getBridge() !== undefined,
+    () => false,
+  );
+}
+
 export const syncAlarms = (data: AlarmData) => {
   // Sólo lo necesario para la alarma: ni descripciones ni enlaces.
   send({

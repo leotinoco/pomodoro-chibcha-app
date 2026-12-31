@@ -86,7 +86,7 @@ export default async function ChangelogPage() {
             <ArrowLeft className="size-5" />
             <span>Back to App</span>
           </Link>
-          <span className="text-sm font-medium text-zinc-400">v0.16.0</span>
+          <span className="text-sm font-medium text-zinc-400">v0.17.0</span>
         </div>
       </header>
 

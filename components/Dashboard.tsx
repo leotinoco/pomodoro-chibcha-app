@@ -9,10 +9,15 @@ import TaskList from "./TaskList";
 import PomodoroTimer from "./PomodoroTimer";
 import AmbientPlayer from "./AmbientPlayer";
 import Mascot from "./Mascot";
-import { clearAccountAlarms, startSignIn, syncAlarms } from "@/lib/androidApp";
+import {
+  clearAccountAlarms,
+  startSignIn,
+  syncAlarms,
+  useInAndroidApp,
+} from "@/lib/androidApp";
 import { apiGet } from "@/lib/api";
 import { differenceInMinutes, parseISO } from "date-fns";
-import { AlertTriangle, LogOut } from "lucide-react";
+import { AlertTriangle, LogOut, Smartphone } from "lucide-react";
 import { SfxType, useSfx } from "@/hooks/useSfx";
 import type { CalendarEvent } from "@/types/calendar";
 
@@ -79,6 +84,7 @@ function GoogleMark() {
 
 export default function Dashboard() {
   const { data: session, status } = useSession();
+  const inAndroidApp = useInAndroidApp();
   // Booleano estable: el objeto de sesión cambia en cada refresco (p. ej. al
   // volver a la pestaña) y reiniciaba el sondeo del calendario.
   const isAuthenticated = status === "authenticated";
@@ -187,52 +193,63 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {session ? (
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-4">
-                <div className="relative size-10 rounded-full overflow-hidden border-2 border-zinc-800">
-                  {session.user?.image ? (
-                    <Image
-                      src={session.user.image}
-                      alt="Profile"
-                      fill
-                      sizes="(max-width: 768px) 40px, 40px"
-                      className="object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-zinc-800 flex items-center justify-center text-white font-semibold">
-                      {session.user?.name?.charAt(0) || "?"}
-                    </div>
-                  )}
-                </div>
-                <div className="hidden sm:block">
-                  <p className="text-sm font-semibold text-white">
-                    {session.user?.name?.split(" ")[0]}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  clearAccountAlarms();
-                  void signOut();
-                }}
-                className="p-2 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-lg transition-colors"
-                aria-label="Sign out"
-                title="Sign out"
+          <div className="flex flex-wrap items-center gap-4">
+            {!inAndroidApp && (
+              <Link
+                href="/android"
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-zinc-700 text-zinc-200 rounded-full font-semibold text-sm hover:bg-zinc-800 hover:text-white transition-colors"
               >
-                <LogOut className="size-5" />
+                <Smartphone className="size-4" aria-hidden="true" />
+                <span>App para Android</span>
+              </Link>
+            )}
+            {session ? (
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="relative size-10 rounded-full overflow-hidden border-2 border-zinc-800">
+                    {session.user?.image ? (
+                      <Image
+                        src={session.user.image}
+                        alt="Profile"
+                        fill
+                        sizes="(max-width: 768px) 40px, 40px"
+                        className="object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-zinc-800 flex items-center justify-center text-white font-semibold">
+                        {session.user?.name?.charAt(0) || "?"}
+                      </div>
+                    )}
+                  </div>
+                  <div className="hidden sm:block">
+                    <p className="text-sm font-semibold text-white">
+                      {session.user?.name?.split(" ")[0]}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    clearAccountAlarms();
+                    void signOut();
+                  }}
+                  className="p-2 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-lg transition-colors"
+                  aria-label="Sign out"
+                  title="Sign out"
+                >
+                  <LogOut className="size-5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={startSignIn}
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-white text-zinc-900 rounded-full font-semibold text-sm shadow-sm hover:bg-zinc-100 hover:scale-105 transition-all"
+              >
+                <GoogleMark />
+                <span>Sign in with Google</span>
               </button>
-            </div>
-          ) : (
-            <button
-              onClick={startSignIn}
-              className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-white text-zinc-900 rounded-full font-semibold text-sm shadow-sm hover:bg-zinc-100 hover:scale-105 transition-all"
-            >
-              <GoogleMark />
-              <span>Sign in with Google</span>
-            </button>
-          )}
+            )}
+          </div>
         </header>
 
         {/* Expired Google session: the refresh token was revoked or expired */}
@@ -315,7 +332,7 @@ export default function Dashboard() {
             href="/changelog"
             className="hover:text-blue-400 transition-colors underline decoration-zinc-700 hover:decoration-blue-400"
           >
-            Ver Novedades (v0.16.0)
+            Ver Novedades (v0.17.0)
           </Link>
           <span className="text-zinc-700 hidden sm:inline">•</span>
           <Link
