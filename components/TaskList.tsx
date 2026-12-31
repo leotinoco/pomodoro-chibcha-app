@@ -34,7 +34,8 @@ import {
   DragEndEvent,
   DragOverEvent,
   DragStartEvent,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   pointerWithin,
   useSensor,
   useSensors,
@@ -46,8 +47,11 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ApiError, apiGet, apiSend } from "@/lib/api";
+import { syncAlarms, useAndroidAlarms } from "@/lib/androidApp";
 import { confetti } from "@/lib/confetti";
+import { dueDay, dueFromDay, parseDue } from "@/lib/dates";
 import EventDetails from "./EventDetails";
+import TaskAlarm from "./TaskAlarm";
 import type { CalendarEvent } from "@/types/calendar";
 
 interface Task {
@@ -181,7 +185,7 @@ function SortableTaskItem({
       ref={setRefs}
       {...(isDragLocked ? {} : attributes)}
       {...(isDragLocked ? {} : listeners)}
-      className={`group relative flex items-start gap-3 p-4 rounded-xl transition-all border border-transparent ${surface} ${isCompleted ? "opacity-60" : ""} ${isSubtask ? "ml-8 border-l-2 border-neutral-700" : ""} ${isDragLocked ? "" : "touch-none cursor-grab"}`}
+      className={`group relative flex items-start gap-3 p-4 rounded-xl transition-all border border-transparent ${surface} ${isCompleted ? "opacity-60" : ""} ${isSubtask ? "ml-8 border-l-2 border-neutral-700" : ""} ${isDragLocked ? "" : "touch-manipulation cursor-grab"}`}
     >
       {dropTarget && (
         <span
@@ -236,24 +240,27 @@ function SortableTaskItem({
         </div>
       ) : (
         /* ── Display mode ── */
-        <div className="flex-1 min-w-0 pointer-events-none">
-          <p
-            className={`text-gray-200 font-medium break-words ${isCompleted ? "line-through text-gray-500" : ""}`}
-          >
-            {task.title}
-          </p>
-          <div className="flex flex-wrap items-center gap-2 mt-0.5">
-            {task.due && (
-              <span className="text-xs text-gray-500">
-                Due: {format(parseISO(task.due), "MMM d")}
-              </span>
-            )}
-            {showListName && task.listTitle && (
-              <span className="text-[10px] uppercase tracking-wide text-gray-400 bg-neutral-700/50 rounded-full px-2 py-0.5">
-                {task.listTitle}
-              </span>
-            )}
+        <div className="flex-1 min-w-0">
+          <div className="pointer-events-none">
+            <p
+              className={`text-gray-200 font-medium break-words ${isCompleted ? "line-through text-gray-500" : ""}`}
+            >
+              {task.title}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+              {task.due && (
+                <span className="text-xs text-gray-500">
+                  Due: {format(parseDue(task.due), "MMM d")}
+                </span>
+              )}
+              {showListName && task.listTitle && (
+                <span className="text-[10px] uppercase tracking-wide text-gray-400 bg-neutral-700/50 rounded-full px-2 py-0.5">
+                  {task.listTitle}
+                </span>
+              )}
+            </div>
           </div>
+          {!isCompleted && <TaskAlarm taskId={task.id} due={task.due} />}
         </div>
       )}
 
@@ -291,7 +298,7 @@ function SortableTaskItem({
                 <button
                   onClick={(e) => { e.stopPropagation(); onOutdent(task); }}
                   onPointerDown={(e) => e.stopPropagation()}
-                  className="p-1.5 text-gray-500 hover:text-emerald-400 hover:bg-white/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  className="p-1.5 text-gray-500 hover:text-emerald-400 hover:bg-white/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus:opacity-100"
                   aria-label="Sacar de la tarea principal"
                   title="Sacar de la tarea principal"
                 >
@@ -301,7 +308,7 @@ function SortableTaskItem({
               <button
                 onClick={(e) => { e.stopPropagation(); onEditStart(task); }}
                 onPointerDown={(e) => e.stopPropagation()}
-                className="p-1.5 text-gray-500 hover:text-blue-400 hover:bg-white/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                className="p-1.5 text-gray-500 hover:text-blue-400 hover:bg-white/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus:opacity-100"
                 aria-label="Edit task"
               >
                 <Pencil className="w-4 h-4" />
@@ -327,7 +334,13 @@ export default function TaskList() {
   // useSession entrega un objeto nuevo cada vez que refresca la sesión (p. ej.
   // al volver a la pestaña); depender de él recargaba todo en cada foco.
   const isAuthenticated = sessionStatus === "authenticated";
+  const isAndroidApp = useAndroidAlarms() !== null;
   const [tasks, setTasks] = useState<Task[]>([]);
+  // De dónde salió `tasks`: evita borrar las alarmas del teléfono con la lista
+  // vacía de antes de cargar.
+  const [tasksSource, setTasksSource] = useState<"google" | "local" | null>(
+    null,
+  );
   const [completedTasks, setCompletedTasks] = useState<Task[]>([]);
   const [showCompleted, setShowCompleted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -375,11 +388,12 @@ export default function TaskList() {
   const [newEventTime, setNewEventTime] = useState("");
   const [isAddingEvent, setIsAddingEvent] = useState(false);
 
+  // En pantallas táctiles se arrastra manteniendo pulsado: con el mismo gesto
+  // que en el escritorio no se podía desplazar la página sobre las tareas.
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 8 },
     }),
   );
 
@@ -439,6 +453,7 @@ export default function TaskList() {
 
       if (res.status === "fulfilled") {
         setTasks(res.value.tasks || []);
+        setTasksSource("google");
         setListId(res.value.listId ?? null);
         setTaskLists(res.value.lists || []);
       } else {
@@ -451,6 +466,7 @@ export default function TaskList() {
 
       if (calendarRes.status === "fulfilled") {
         setEvents(calendarRes.value.events || []);
+        syncAlarms({ events: calendarRes.value.events || [] });
       } else {
         console.error("Failed to fetch calendar events", calendarRes.reason);
       }
@@ -489,6 +505,7 @@ export default function TaskList() {
       } else {
         setTasks([]);
       }
+      setTasksSource("local");
     }
   }, [isAuthenticated, sessionStatus, fetchTasks]);
 
@@ -511,6 +528,21 @@ export default function TaskList() {
     }
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Mantiene al día las alarmas de la app Android (sin efecto en la web).
+  useEffect(() => {
+    const pending = tasks.filter(
+      (t) => t.status !== "completed" && !locallyCompleted.has(t.id),
+    );
+    if (isAuthenticated && tasksSource === "google") {
+      syncAlarms({ tasks: pending, localTasks: [] });
+    } else if (
+      sessionStatus === "unauthenticated" &&
+      tasksSource === "local"
+    ) {
+      syncAlarms({ localTasks: pending });
+    }
+  }, [tasks, locallyCompleted, tasksSource, isAuthenticated, sessionStatus]);
 
   // Los avisos se ocultan solos.
   useEffect(() => {
@@ -635,6 +667,7 @@ export default function TaskList() {
 
   const saveCompletedEvents = (newSet: Set<string>) => {
     setCompletedEvents(newSet);
+    syncAlarms({ doneEvents: Array.from(newSet) });
     localStorage.setItem(
       "completedCalendarEvents",
       JSON.stringify(Array.from(newSet)),
@@ -646,12 +679,7 @@ export default function TaskList() {
     if (!newTask.trim()) return;
 
     setIsAdding(true);
-    let dueISO = undefined;
-    if (newTaskDue) {
-      const date = new Date(newTaskDue);
-      date.setHours(12, 0, 0, 0);
-      dueISO = date.toISOString();
-    }
+    const dueISO = newTaskDue ? dueFromDay(newTaskDue) : undefined;
 
     confetti({
       particleCount: 50,
@@ -798,7 +826,7 @@ export default function TaskList() {
   const handleTaskEditStart = (task: Task) => {
     setEditingTaskId(task.id);
     setEditTitle(task.title);
-    setEditDue(task.due ? task.due.slice(0, 10) : "");
+    setEditDue(task.due ? dueDay(task.due) : "");
   };
 
   const handleTaskEditCancel = () => {
@@ -811,12 +839,7 @@ export default function TaskList() {
     if (!editingTaskId || !editTitle.trim()) return;
     setIsSavingTask(true);
 
-    let dueISO: string | undefined = undefined;
-    if (editDue) {
-      const date = new Date(editDue);
-      date.setHours(12, 0, 0, 0);
-      dueISO = date.toISOString();
-    }
+    const dueISO = editDue ? dueFromDay(editDue) : undefined;
 
     if (!session) {
       // Local update
@@ -999,7 +1022,7 @@ export default function TaskList() {
 
   const getTrafficLightColor = (dueDate?: string) => {
     if (!dueDate) return "bg-gray-500";
-    const date = parseISO(dueDate);
+    const date = parseDue(dueDate);
     if (isPast(date) || isToday(date)) return "bg-red-500";
     if (isTomorrow(date)) return "bg-orange-500";
     return "bg-green-500";
@@ -1096,7 +1119,7 @@ export default function TaskList() {
             ) : (
               <button
                 onClick={() => handleEventEditStart(event)}
-                className="p-1.5 text-gray-500 hover:text-purple-400 hover:bg-white/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                className="p-1.5 text-gray-500 hover:text-purple-400 hover:bg-white/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100"
                 aria-label="Edit event"
               >
                 <Pencil className="w-4 h-4" />
@@ -1109,7 +1132,7 @@ export default function TaskList() {
   };
 
   return (
-    <div className="bg-neutral-900/50 backdrop-blur-md rounded-2xl p-6 border border-neutral-800 shadow-xl h-full flex flex-col">
+    <div className="bg-neutral-900/50 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-neutral-800 shadow-xl h-full flex flex-col">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <span
@@ -1135,8 +1158,8 @@ export default function TaskList() {
 
       <div className="flex-1 space-y-6 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-neutral-700">
         {/* Add Task Input */}
-        <form onSubmit={handleAddTask} className="relative flex gap-2">
-          <div className="relative flex-1">
+        <form onSubmit={handleAddTask} className="relative flex flex-wrap gap-2">
+          <div className="relative flex-1 min-w-56">
             <input
               type="text"
               value={newTask}
@@ -1147,15 +1170,18 @@ export default function TaskList() {
               disabled={isAdding}
             />
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => startVoiceTyping(setNewTask)}
-                aria-label="Dictar tarea por voz"
-                className="p-1.5 text-gray-400 hover:text-blue-400 transition-colors"
-                title="Dictar por voz"
-              >
-                <Mic className="w-4 h-4" />
-              </button>
+              {/* El WebView de Android no trae dictado; el teclado sí. */}
+              {!isAndroidApp && (
+                <button
+                  type="button"
+                  onClick={() => startVoiceTyping(setNewTask)}
+                  aria-label="Dictar tarea por voz"
+                  className="p-1.5 text-gray-400 hover:text-blue-400 transition-colors"
+                  title="Dictar por voz"
+                >
+                  <Mic className="w-4 h-4" />
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={!newTask.trim() || isAdding}
@@ -1414,15 +1440,17 @@ export default function TaskList() {
                   className="w-full bg-neutral-800/60 text-white placeholder-gray-500 rounded-lg py-2 pl-3 pr-10 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all text-sm"
                   disabled={isAddingEvent}
                 />
-                <button
-                  type="button"
-                  onClick={() => startVoiceTyping(setNewEventSummary)}
-                  aria-label="Dictar evento por voz"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-purple-400 transition-colors"
-                  title="Dictar por voz"
-                >
-                  <Mic className="w-4 h-4" />
-                </button>
+                {!isAndroidApp && (
+                  <button
+                    type="button"
+                    onClick={() => startVoiceTyping(setNewEventSummary)}
+                    aria-label="Dictar evento por voz"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-purple-400 transition-colors"
+                    title="Dictar por voz"
+                  >
+                    <Mic className="w-4 h-4" />
+                  </button>
+                )}
               </div>
               <div className="flex gap-2">
                 <input

@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.16.0] - 2026-12-31
+
+### <!--icon:rocket--> Nuevas funciones
+
+- **App para Android con alarma**: Pomodoro Chibcha se puede instalar en el celular y timbra como un despertador antes de cada reunión de Google Calendar y a la hora de tus tareas, con la app cerrada, la pantalla bloqueada y sin internet. Desde la alarma puedes apagarla o posponerla.
+
+- **Opciones de alarma**: Eliges si suenan las reuniones, las tareas o ambas, cuántos minutos antes, a qué hora avisan las tareas que solo tienen fecha, la vibración y el tiempo para posponer. Cada tarea puede tener además su propia hora.
+
+### <!--icon:palette--> Mejoras
+
+- **Tareas más cómodas en pantallas táctiles**: La página se desplaza al deslizar sobre las tareas, que ahora se arrastran manteniéndolas pulsadas, y los botones de editar son visibles sin pasar el cursor.
+
+### <!--icon:bug--> Correcciones
+
+- **Fecha correcta en las tareas**: En Colombia y otras zonas al oeste de Greenwich, la fecha elegida se guardaba un día antes y se mostraba otro día antes. Ahora se guarda y se muestra el día que eliges.
+
+---
+
 ## [0.15.0] - 2026-12-23
 
 ### <!--icon:lightning--> Rendimiento

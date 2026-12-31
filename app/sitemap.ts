@@ -6,7 +6,7 @@ const BASE_URL = "https://pomodoro.chibcha.club";
 
 // Fecha del último cambio de contenido. Con `new Date()` cada despliegue decía
 // que todo había cambiado, y Google ignora `lastmod` cuando no es fiable.
-const PRIVACY_UPDATED = "2026-11-24";
+const PRIVACY_UPDATED = "2026-12-31";
 const TERMS_UPDATED = "2026-11-04";
 
 /** Fecha de la versión más reciente del changelog ("## [x.y.z] - AAAA-MM-DD"). */

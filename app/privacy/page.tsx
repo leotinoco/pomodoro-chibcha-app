@@ -31,7 +31,7 @@ export default function PrivacyPolicy() {
             Política de Privacidad
           </h1>
           <p className="text-lg text-slate-400">
-            Última actualización: 23 de septiembre de 2026
+            Última actualización: 31 de diciembre de 2026
           </p>
         </div>
 
@@ -139,6 +139,11 @@ export default function PrivacyPolicy() {
               </a>
               ; al hacerlo, la aplicación pierde instantáneamente toda capacidad de ver o modificar sus datos.
               Cerrar sesión en la aplicación también elimina la cookie de sesión de su navegador.
+            </p>
+            <p className="leading-relaxed text-slate-300 mt-4">
+              La aplicación para Android guarda en su teléfono, y solo allí, el título y la hora de sus próximas
+              reuniones y tareas para que las alarmas suenen sin conexión. Esa copia no se incluye en las copias de
+              seguridad del teléfono y se borra al cerrar sesión o desinstalar la aplicación.
             </p>
           </section>
 
